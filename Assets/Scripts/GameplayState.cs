@@ -5,7 +5,8 @@ public enum GameplayBlockReason
 {
     Inventario = 0,
     Diario = 1,
-    TransicaoCena = 2
+    TransicaoCena = 2,
+    PainelEletrica = 3
 }
 
 /// <summary>

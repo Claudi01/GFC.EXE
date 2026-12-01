@@ -10,7 +10,7 @@ public class CentralEnergia : InteragivelCenario
         if (puzzle.CircuitoCompleto) return "Energia restabelecida";
         if (puzzle.EnergiaLigada)
             return "Circuito energizado: " + puzzle.Pendentes + " armario(s) com defeito.";
-        return "[E] Ligar energia central";
+        return "[E] Ligar energia central  |  Manual ao lado";
     }
 
     public override void Interagir()

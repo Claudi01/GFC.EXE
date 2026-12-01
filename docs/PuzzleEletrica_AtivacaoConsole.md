@@ -1,7 +1,7 @@
 # Elétrica — console, ferramentas e reparos
 
-Atualizado em **20/10/2026**. Este é o guia vigente do puzzle: ativação, sorteio,
-continuidade, cores, ferramentas, configuração da cena e validação.
+Guia do puzzle da elétrica com ativação, sorteio, continuidade, manual de
+manutenção, desafios de reparo e configuração da cena.
 
 > Para encontrar os documentos em ordem e distinguir o estado atual dos registros
 > antigos, comece por [`docs/README.md`](README.md). Este guia reflete a cena
@@ -10,17 +10,17 @@ continuidade, cores, ferramentas, configuração da cena e validação.
 ## Funcionamento aplicado
 
 1. Inicie uma nova partida na cena **Aréa de Carga** (ou chegue nela pela Praia).
-2. Mire em **CONTROL_CONSOLE_STRAIGHT**, dentro de **Modelos eletrica**, e pressione **E**.
-3. O console ativa a alimentação e sorteia **de 1 a 3 armários com defeito por categoria**, de forma independente: fio rompido, alavanca desalinhada e ligação indevida. São **3 a 9 armários defeituosos no total**, com apenas um defeito por armário.
-4. Os armários intactos que recebem alimentação ficam verdes. O primeiro defeito recebe a cor correspondente. Todos os armários posteriores ficam pretos, inclusive quando possuem defeito próprio.
-5. Colete os três cubos de ferramenta com E. Eles podem ser coletados antes ou depois de acionar a central.
-6. Na primeira caixa com defeito e alimentação, E inspeciona; outro E repara se o item necessário estiver no inventário. O texto informa qual item falta.
-7. Cada fio rompido consome uma unidade de cobre. A chave de fenda e o alicate são reutilizáveis.
+2. No **CONTROL_CONSOLE_STRAIGHT**, dentro de **Modelos eletrica**, mire no **Manual de manutenção** sobre o console e pressione **E** para consultar as ilustrações. Feche com **Esc** e pressione **E** mirando no console para ativar a energia.
+3. Ao acionar a central, as luminárias da sala acendem e o circuito é energizado. A cena sorteia **um armário por tipo**: fio rompido, alavanca desalinhada e ligação indevida. Cada armário recebe no máximo um defeito.
+4. Os indicadores dos armários intactos que recebem alimentação ficam verdes. O primeiro defeito recebe a cor correspondente. Os indicadores posteriores ficam apagados, inclusive quando o armário possui defeito próprio.
+5. Procure as três ferramentas perdidas pelo térreo e pela passarela e colete-as com **E**. A coleta está disponível antes ou depois de acionar a central.
+6. Na primeira caixa com defeito e alimentação, **E** abre a inspeção ilustrada. Escolha a ferramenta com **A/D** e confirme com **E**. O reparo começa quando o item escolhido é o correto e está na maleta.
+7. Para o fio, segure **E** e solte na faixa marcada. Para a alavanca, use **A/D** para alinhar e **E** para confirmar. Para o cabo indevido, use **A/D** para selecionar o par **K–R** indicado no manual e **E** para cortar. **Esc** encerra a tentativa. Erros e cancelamentos podem ser repetidos livremente. O fio consome uma unidade de cobre após o acerto e as ferramentas são reutilizáveis.
 8. Ao reparar, a passagem avança e o próximo defeito recebe sua cor. Ao concluir todos os reparos, os armários ficam verdes e o console informa **Energia restabelecida**, sem exigir um segundo acionamento final.
 9. Interagir novamente com o console não muda o sorteio. Repetir E em caixa reparada não consome mais itens.
 10. O estado e os itens coletados são mantidos ao sair e voltar à cena na mesma partida. O reinício da execução continua usando o reset de partida já existente.
 
-Antes de ligar, os materiais mantêm sua aparência original. A coloração utiliza overrides do Renderer e não modifica os materiais compartilhados do projeto.
+Antes de ligar a central, as luminárias, os indicadores e a capa gráfica do manual ficam apagados. A lanterna do jogador funciona de forma independente e o manual continua disponível para leitura. A coloração dos indicadores usa propriedades por renderer para preservar o metal dos armários.
 
 | Cor | Estado |
 |---|---|
@@ -36,8 +36,10 @@ O preto ter prioridade foi confirmado pelo usuário. Assim, somente o primeiro d
 
 - `PuzzleEletrica` está no objeto **Modelos Eletrica (posicionados)**.
 - `CentralEnergia` está no console **Modelos eletrica/CONTROL_CONSOLE_STRAIGHT**, confirmado pelo usuário. A cópia chamada `CONTROL_CONSOLE_STRAIGHT (1)` não foi configurada.
-- Os 16 armários do grupo **Armarios** receberam `CaixaEnergia` e IDs exclusivos.
-- Os cubos `Ferramenta 1`, `Ferramenta 2` e `Ferramenta 3` possuem `ItemPickup`, cores próprias e chaves de coleta exclusivas.
+- O manual e a alavanca ficam em `Console_SlantedTop (2)`, no trecho da central que está na passarela. Na aba Scene, selecione o manual na Hierarchy e pressione **F** para focar a capa.
+- Os 16 armários do grupo **Armarios** têm `CaixaEnergia`, IDs exclusivos e indicadores de estado na parte superior. O aço dos armários mantém seu material durante o reparo.
+- O grupo `Salas/Eletrica/Acabamento da eletrica` contém as oito luminárias âmbar, três ralos de convés e os conjuntos de tubulação e caixotes de serviço. Cada luminária tem um vidro apagado e um vidro aceso. `PuzzleEletrica` troca os dois estados ao carregar a partida e ao ligar a central. O grupo `Salas/Eletrica/Ferramentas perdidas` contém os três coletáveis soltos pelo piso.
+- A janela de observação sobre a central tem vidro fumê e moldura de aço. A luminária da central fica no teto. O painel principal e seus fechamentos laterais usam um esmalte azul acinzentado com juntas, lascas de tinta e parafusos. As superfícies da elétrica recebem as luzes locais e a lanterna, com a contribuição do ambiente externo suprimida.
 - A ordem elétrica é a ordem do array **Caixas** no gerenciador. Ela não deve ser
   deduzida só pelo nome do modelo nem pela ordenação alfabética da Hierarchy.
 - Foram acrescentados 11 MeshColliders onde faltavam: cinco nos corpos dos armários antigos e seis nas partes do console.
@@ -77,7 +79,7 @@ As alterações recentes nas paredes são geometria ProBuilder da cena, separada
 do estado do circuito. Depois de editar dimensões ou colisores, valide o acesso
 físico e o raycast de interação em Play Mode.
 
-A quantidade é sorteada separadamente para cada categoria, entre **1 e 3**, assim como as posições dos armários afetados. Por exemplo, uma partida pode ter 1 fio rompido, 3 alavancas desalinhadas e 2 ligações indevidas: seis armários com defeito. O circuito precisa ter pelo menos nove armários para comportar qualquer resultado; a cena atual tem 16. O antigo campo de quantidade fixa foi removido.
+As posições são sorteadas entre os 16 armários. No Inspector, **Maximo Defeitos Por Tipo** define o teto do sorteio de cada categoria. A cena usa **1** para testar os três reparos em uma partida. Com teto **3**, cada categoria volta a sortear sua quantidade entre 1 e 3, o que exige pelo menos nove armários no array.
 
 O sorteio continua sendo preservado durante a partida. Uma distribuição já ativada permanece igual; inicie uma nova partida para obter um sorteio com a regra atualizada.
 
@@ -89,36 +91,39 @@ O sorteio continua sendo preservado durante a partida. Uma distribuição já at
 | `Assets/Scripts/PuzzleEletrica.cs` | Ativação, persistência da distribuição e cálculo dos estados dos armários. |
 | `Assets/Scripts/CentralEnergia.cs` | Interação do console e indicação da quantidade de defeitos. |
 | `Assets/Scripts/CaixaEnergia.cs` | Inspeção e aplicação/restauração das cores. |
+| `Assets/Scripts/ManualEletrica.cs` e `PainelReparoEletrico.cs` | Manual sobre o console, escolha de ferramenta e interação dos três reparos. |
 | `Assets/Scripts/ReparoEletrico.cs` | Escolha do item correto e regra de consumo: cobre é gasto, ferramentas são preservadas. |
 | `Assets/Scripts/ItemPickup.cs` e `SistemaInventario.cs` | Sistemas existentes utilizados para coletar os placeholders, guardar os itens e consumir cobre. |
 | `Assets/Scripts/EstadoMundo.cs` | Leitura/gravação de texto registrado para o reset da partida limpar o sorteio. |
 
 O acionamento inicial do circuito está separado de **CircuitoCompleto**, que só será verdadeiro quando não restarem defeitos.
 
-## Placeholders e uso dos itens
+## Ferramentas e uso dos itens
 
-| Cubo existente | Cor no cenário | Item e quantidade | Uso |
+| Modelo | Ponto de guarda | Item e quantidade | Uso |
 |---|---|---|---|
-| `Ferramenta 1` | Laranja | Fio de cobre ×3 (`fio_cobre`) | Uma unidade por fio rompido. |
-| `Ferramenta 2` | Azul | Chave de fenda ×1 (`chave_fenda`) | Ajusta alavancas desalinhadas sem gastar a ferramenta. |
-| `Ferramenta 3` | Amarelo | Alicate de corte ×1 (`alicate`) | Resolve ligações indevidas sem gastar a ferramenta. |
+| `RoloFioDeCobre` | Solto no corredor oeste do térreo | Fio de cobre ×3 (`fio_cobre`) | Uma unidade por fio rompido. |
+| `ChaveDeFenda` | Solta no piso da passarela norte | Chave de fenda ×1 (`chave_fenda`) | Ajusta alavancas desalinhadas. |
+| `AlicateDeCorte` | Solto no piso junto à popa | Alicate de corte ×1 (`alicate`) | Resolve ligações indevidas. |
 
-As posições, escalas, nomes e colisões dos três cubos foram preservados. Seus materiais são próprios, em `Assets/Data/Itens/Placeholders`, sem alterar materiais compartilhados de outros objetos.
+Os pickups usam os modelos de `Assets/Models/itens/FerramentasEletrica`. As chaves de coleta e as definições de itens são as mesmas da etapa anterior.
 
-Os três fios de cobre atendem ao máximo de três defeitos dessa categoria. A coleta não deve ser refeita ao retornar à cena: cada pickup tem uma chave persistente. Sem espaço no inventário, a coleta não remove o cubo.
+Os três fios de cobre atendem ao máximo de três defeitos dessa categoria. A coleta persiste ao retornar à cena. Se a maleta estiver cheia, o item continua no cenário.
 
-**Basta possuir o item na maleta; não é necessário equipá-lo na mão nem selecioná-lo para reparar.** TAB/I abre o inventário existente. A coleta aproveita os nomes e a contagem já suportados pelo inventário; os cubos permanecem placeholders apenas do objeto no cenário.
+Os itens disponíveis aparecem na tela de inspeção. A seleção nessa tela usa os itens da maleta. TAB/I abre o inventário durante a exploração.
 
 O gerenciador está com **Permitir Reparos habilitado** e com as referências para fio, chave de fenda e alicate. O campo anterior `permitirReparoComCobre` foi migrado com `FormerlySerializedAs`; agora a autorização abrange as três categorias.
 
 ## O que ficou para depois
 
+Os ajustes definidos após o teste estão na [próxima etapa da sala elétrica](Eletrica_AreaDeCarga.md#próxima-etapa).
+
 - Pé de cabra preso na alavanca, remoção do inventário e consequência posterior.
-- Áudio, iluminação do ambiente, animações e ações de porta.
+- Áudio, animações e ações de porta.
 
 O fluxo normal dos três defeitos está associado à cena. O easter egg do pé de cabra continua separado: ele não substitui automaticamente a chave de fenda nesta versão.
 
-Os campos opcionais de sons, listas de luzes/objetos e eventos continuam reservados. Eles não são acionados pela ativação inicial desta etapa.
+As listas de objetos com e sem energia controlam as luminárias nesta cena. Os campos opcionais de som e evento continuam reservados.
 
 ## Verificação realizada e limites
 
@@ -128,7 +133,7 @@ Os campos opcionais de sons, listas de luzes/objetos e eventos continuam reserva
 - Na etapa inicial, a associação da cena foi conferida por referências locais e pela preservação de 616 blocos existentes de transforms, malhas, renderizadores e prefabs. Na etapa dos cubos, foram preservados 1.199 blocos da cena salva pelo usuário, incluindo todos os transforms e colliders; as mudanças ficaram nos três pickups, em seus materiais e na configuração do gerenciador.
 - Uma revisão independente verificou o código. Foram ajustados o salvamento da distribuição em um registro único e a preservação de overrides visuais gerais.
 - **A interação em Play Mode e a aparência dentro da cena ainda precisam de validação.** A tentativa anterior de integração em uma cópia temporária da Unity foi impedida pela inicialização da licença. Os testes atuais executam as regras e o inventário real no Mono, sem simular uma sessão de Play Mode.
-- Os arquivos de teste, resultados, binários de verificação e a cópia temporária foram removidos ao finalizar esta etapa, conforme a regra do projeto. Os arquivos e caches preexistentes foram preservados. Nenhum comando Git foi executado.
+- Os arquivos de teste, resultados, binários de verificação e a cópia temporária não fazem parte do projeto versionado.
 
 ## Outros documentos
 

@@ -7,6 +7,8 @@ confundi-las com o funcionamento vigente.
 
 ## Leitura recomendada
 
+Para a visão de conjunto e o planejamento da próxima etapa, consulte [Sala elétrica da Área de Carga](Eletrica_AreaDeCarga.md).
+
 1. **`PuzzleEletrica_AtivacaoConsole.md` — estado atual.** Fluxo, ferramentas,
    configuração registrada na cena, ordem dos armários, testes e pendências.
 2. **`MontagemEletrica.md` — ferramenta de montagem.** Como funciona o comando
@@ -29,5 +31,4 @@ Para a entrada da sala, consulte também [Pé de cabra e porta da elétrica](PeD
 - O guia de estado atual resume esses dados, mas deve ser revisto sempre que a
   cena ou os scripts da elétrica forem alterados.
 
-As tabelas de armários no guia atual refletem a cena salva em disco, incluindo
-as alterações locais de organização ainda não commitadas.
+As tabelas de armários no guia atual refletem a cena salva em disco.
