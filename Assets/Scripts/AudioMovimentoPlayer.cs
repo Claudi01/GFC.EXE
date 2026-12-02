@@ -203,14 +203,14 @@ public sealed class AudioMovimentoPlayer : MonoBehaviour
 
     public void TocarPulo()
     {
-        if (!isActiveAndEnabled) return;
+        if (!isActiveAndEnabled || SceneManager.GetActiveScene().name == CENA_CARGA) return;
         distanciaAcumulada = 0f;
         if (Tocar(fonteAcoes, pulos, ref ultimoPulo, volumePulo)) PulosTocados++;
     }
 
     public void TocarAterrissagem(SuperficieAudio superficie, float intensidade = 1f)
     {
-        if (!isActiveAndEnabled) return;
+        if (!isActiveAndEnabled || SceneManager.GetActiveScene().name == CENA_CARGA) return;
         float ganho = volumeAterrissagem * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(intensidade));
         if (Tocar(fonteAcoes, ObterPousos(superficie), ref ultimoPouso[(int)superficie], ganho))
         {

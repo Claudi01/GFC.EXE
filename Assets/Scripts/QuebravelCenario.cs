@@ -89,10 +89,15 @@ public class QuebravelCenario : InteragivelCenario
     {
         if (EstaQuebrado) return string.Empty;
         if (SistemaInventario.Instancia == null || !SistemaInventario.Instancia.Possui("pe_de_cabra"))
-            return textoSemFerramenta;
+            return GetComponent<PortaEmperrada>() != null ? "Essa porta está emperrada." : textoSemFerramenta;
         return textoComFerramenta + " (" + impactos + "/" + impactosParaQuebrar + ")";
     }
 
     // O texto usa o raycast de interacao existente; E nao substitui o golpe com M1.
-    public override void Interagir() { }
+    public override void Interagir()
+    {
+        if (GetComponent<PortaEmperrada>() != null && !EstaQuebrado &&
+            (SistemaInventario.Instancia == null || !SistemaInventario.Instancia.Possui("pe_de_cabra")))
+            CargaNarrativa.Atual?.MostrarLegenda("Essa porta está emperrada.", 3f);
+    }
 }

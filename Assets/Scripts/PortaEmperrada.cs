@@ -31,7 +31,8 @@ public class PortaEmperrada : MonoBehaviour
     private Vector3 posicaoInicialCalco, posicaoOrigemCalco;
     private Quaternion rotacaoOrigemCalco;
     private float tempo, anguloAtual, inclinacaoAtual, anguloOrigem, inclinacaoOrigem;
-    private bool animando, inicializado;
+    private bool animando, inicializado, comentouEmperramento;
+    private Camera cameraJogador;
 
     private void Awake()
     {
@@ -79,7 +80,23 @@ public class PortaEmperrada : MonoBehaviour
         AtualizarBloqueio();
     }
 
-    private void Update() => AvancarAnimacao(Time.deltaTime);
+    private void Update()
+    {
+        AvancarAnimacao(Time.deltaTime);
+        if (comentouEmperramento || resistencia == null || resistencia.EstaQuebrado ||
+            CargaNarrativa.Atual == null ||
+            (SistemaInventario.Instancia != null && SistemaInventario.Instancia.Possui("pe_de_cabra"))) return;
+
+        if (cameraJogador == null) cameraJogador = Camera.main;
+        if (cameraJogador == null) return;
+        Vector3 alvo = bloqueioPassagem != null ? bloqueioPassagem.bounds.center : transform.position;
+        Vector3 direcao = alvo - cameraJogador.transform.position;
+        if (direcao.sqrMagnitude > 12.25f || Vector3.Dot(cameraJogador.transform.forward, direcao.normalized) < 0.25f)
+            return;
+
+        comentouEmperramento = true;
+        CargaNarrativa.Atual.MostrarLegenda("Essa porta está emperrada.", 3f);
+    }
 
     private void AvancarAnimacao(float delta)
     {
