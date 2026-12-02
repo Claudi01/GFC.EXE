@@ -10,6 +10,10 @@ public class PuzzleEletrica : MonoBehaviour
     [Header("Circuito, na ordem da entrada para a saida")]
     public string chavePuzzle = "carga.eletrica";
     public CaixaEnergia[] caixas = new CaixaEnergia[0];
+    [SerializeField, Range(1, 3)] private int maximoDefeitosPorTipo = 3;
+    [SerializeField] private PainelReparoEletrico painelReparo;
+
+    internal PainelReparoEletrico PainelReparo => painelReparo;
 
     [Header("Itens usados nos reparos")]
     [FormerlySerializedAs("permitirReparoComCobre")]
@@ -18,9 +22,12 @@ public class PuzzleEletrica : MonoBehaviour
     public ItemDefinition chaveFenda;
     public ItemDefinition alicate;
 
-    [Header("Efeitos opcionais reservados para outra etapa")]
+    [Header("Iluminacao da sala")]
     public GameObject[] objetosComEnergia = new GameObject[0];
     public GameObject[] objetosSemEnergia = new GameObject[0];
+    [SerializeField] private ManualEletrica manual;
+
+    [Header("Efeitos opcionais reservados para outra etapa")]
     public AudioSource somMotor;
     public AudioSource somPartida;
     public UnityEvent aoLigarEnergia = new UnityEvent();
@@ -47,6 +54,7 @@ public class PuzzleEletrica : MonoBehaviour
             Debug.LogError("Puzzle eletrica: " + erro, this);
             return;
         }
+        AtualizarIluminacao();
         RestaurarEstadoVisual();
     }
 
@@ -55,8 +63,12 @@ public class PuzzleEletrica : MonoBehaviour
         erro = null;
         if (string.IsNullOrWhiteSpace(chavePuzzle)) erro = "Preencha a Chave Puzzle.";
         else if (caixas == null || caixas.Length == 0) erro = "Associe os armarios na ordem do circuito.";
-        else if (caixas.Length < CircuitoEletrico.MaximoDefeitos)
-            erro = "Associe pelo menos nove armarios para sortear de 1 a 3 defeitos de cada categoria.";
+        else if (maximoDefeitosPorTipo < 1 || maximoDefeitosPorTipo > 3)
+            erro = "Configure de 1 a 3 defeitos por categoria.";
+        else if (caixas.Length < CircuitoEletrico.QuantidadeTipos * maximoDefeitosPorTipo)
+            erro = "Associe armarios suficientes para o total maximo de defeitos.";
+        else if (permitirReparos && painelReparo == null)
+            erro = "Associe o painel de reparo eletrico.";
         else if (permitirReparos && (fioCobre == null || string.IsNullOrWhiteSpace(fioCobre.id) || !fioCobre.empilhavel))
             erro = "Associe um fio de cobre empilhavel para os reparos.";
         else if (permitirReparos && (chaveFenda == null || alicate == null || string.IsNullOrWhiteSpace(chaveFenda.id) ||
@@ -86,15 +98,26 @@ public class PuzzleEletrica : MonoBehaviour
     {
         if (!PodeAlterar() || !ValidarConfiguracao(out _) || EnergiaLigada) return false;
 
-        defeitos = CircuitoEletrico.Sortear(caixas.Length, Guid.NewGuid().GetHashCode());
+        defeitos = CircuitoEletrico.Sortear(caixas.Length, Guid.NewGuid().GetHashCode(), maximoDefeitosPorTipo);
         var registro = new DistribuicaoSalva { ids = new string[caixas.Length], tipos = defeitos };
         for (int i = 0; i < caixas.Length; i++)
             registro.ids[i] = caixas[i].idCaixa;
         // Um unico registro substitui distribuicoes parciais de tentativas interrompidas.
         EstadoMundo.SalvarTexto(chavePuzzle + ".sorteio.v2", JsonUtility.ToJson(registro));
         EstadoMundo.MarcarConcluido(chavePuzzle + ".ativada");
+        AtualizarIluminacao();
         RestaurarEstadoVisual();
         return true;
+    }
+
+    private void AtualizarIluminacao()
+    {
+        bool ligada = EnergiaLigada;
+        foreach (GameObject objeto in objetosComEnergia)
+            if (objeto != null) objeto.SetActive(ligada);
+        foreach (GameObject objeto in objetosSemEnergia)
+            if (objeto != null) objeto.SetActive(!ligada);
+        if (manual != null) manual.AtualizarCapa(ligada);
     }
 
     private bool GarantirDistribuicao()
@@ -170,11 +193,15 @@ public class PuzzleEletrica : MonoBehaviour
         }
     }
 
-    public bool TentarReparar(CaixaEnergia caixa)
+    internal bool TentarConcluirReparo(CaixaEnergia caixa, ItemDefinition item)
     {
-        if (!permitirReparos || !PodeAlterar() || !ValidarConfiguracao(out _) || !EnergiaLigada ||
+        GameplayState gameplay = GameplayState.Instancia;
+        if (!permitirReparos || !isActiveAndEnabled || (gameplay != null &&
+            (!gameplay.EstaBloqueadoPor(GameplayBlockReason.PainelEletrica) ||
+             !gameplay.PodeAssumirControle(GameplayBlockReason.PainelEletrica))) ||
+            !ValidarConfiguracao(out _) || !EnergiaLigada ||
             caixa == null || !caixa.isActiveAndEnabled || !caixa.Inspecionada || CaixaReparada(caixa) ||
-            Array.IndexOf(caixas, caixa) < 0) return false;
+            Array.IndexOf(caixas, caixa) < 0 || item == null || ObterItemReparo(caixa) != item) return false;
         EstadoArmarioEletrico estado = ObterEstado(caixa);
         if (estado == EstadoArmarioEletrico.Desligado || estado == EstadoArmarioEletrico.SemAlimentacao ||
             estado == EstadoArmarioEletrico.Funcionando) return false;
@@ -203,7 +230,7 @@ public class PuzzleEletrica : MonoBehaviour
     private void ValidarNoInspector()
     {
         if (ValidarConfiguracao(out string erro))
-            Debug.Log("Circuito configurado: " + caixas.Length + " armarios, 1 a 3 defeitos por categoria (3 a 9 no total) sorteados ao ligar.", this);
+            Debug.Log("Circuito configurado: " + caixas.Length + " armarios, ate " + maximoDefeitosPorTipo + " defeito(s) por categoria.", this);
         else Debug.LogError("Puzzle eletrica: " + erro, this);
     }
 }

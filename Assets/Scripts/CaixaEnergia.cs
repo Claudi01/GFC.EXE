@@ -1,12 +1,14 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>Primeiro E inspeciona; outro E repara com o item correto no inventario.</summary>
+/// <summary>Identifica o armario no circuito e abre a interface de reparo.</summary>
 public class CaixaEnergia : InteragivelCenario
 {
     public PuzzleEletrica puzzle;
     public string idCaixa = "C01";
     public bool necessitaReparo = true;
+
+    [SerializeField] private Renderer indicadorEstado;
 
     [Header("Filhos visuais opcionais (nao usar o objeto com este script)")]
     public GameObject visualFiosDanificados;
@@ -34,30 +36,24 @@ public class CaixaEnergia : InteragivelCenario
         if (!puzzle.EnergiaLigada) return idCaixa + ": energia desligada. Acione o console.";
         EstadoArmarioEletrico estado = puzzle.ObterEstado(this);
         if (estado == EstadoArmarioEletrico.SemAlimentacao) return idCaixa + ": sem alimentacao de um armario anterior.";
-        if (!Inspecionada) return "[E] Inspecionar caixa " + idCaixa;
-        if (estado == EstadoArmarioEletrico.Funcionando) return idCaixa + ": funcionando";
-        string defeito = estado == EstadoArmarioEletrico.FioRompido ? "fio rompido" :
-            estado == EstadoArmarioEletrico.AlavancaDesalinhada ? "alavanca desalinhada" : "ligacao indevida causando curto";
-        ItemDefinition item = puzzle.ObterItemReparo(this);
-        if (!puzzle.permitirReparos || item == null) return idCaixa + ": " + defeito;
-        if (SistemaInventario.Instancia == null || !SistemaInventario.Instancia.Possui(item.id))
-            return idCaixa + ": " + defeito + ". Preciso de " + item.nome + ".";
-        return "[E] Reparar " + idCaixa + " com " + item.nome +
-            (estado == EstadoArmarioEletrico.FioRompido ? " (consome 1)" : "");
+        if (estado == EstadoArmarioEletrico.Funcionando && (Inspecionada || Reparada))
+            return idCaixa + ": funcionando";
+        return "[E] Inspecionar caixa " + idCaixa;
     }
 
     public override void Interagir()
     {
-        if (!PodeInteragir || puzzle == null || !puzzle.ValidarConfiguracao(out _) || !puzzle.EnergiaLigada ||
-            puzzle.ObterEstado(this) == EstadoArmarioEletrico.SemAlimentacao) return;
+        if (!PodeInteragir || puzzle == null || !puzzle.ValidarConfiguracao(out _) || !puzzle.EnergiaLigada) return;
+        EstadoArmarioEletrico estado = puzzle.ObterEstado(this);
+        if (estado == EstadoArmarioEletrico.SemAlimentacao || estado == EstadoArmarioEletrico.Desligado || Reparada) return;
         if (!Inspecionada)
         {
             Inspecionada = true;
             AtualizarVisual();
             aoInspecionar.Invoke();
-            return;
         }
-        puzzle.TentarReparar(this);
+        if (estado != EstadoArmarioEletrico.Funcionando && puzzle.permitirReparos)
+            puzzle.PainelReparo.AbrirReparo(this);
     }
 
     public void AtualizarVisual()
@@ -97,7 +93,7 @@ public class CaixaEnergia : InteragivelCenario
     private void GuardarAparencia()
     {
         if (renderizadores != null) return;
-        renderizadores = GetComponentsInChildren<Renderer>(true);
+        renderizadores = indicadorEstado != null ? new[] { indicadorEstado } : GetComponentsInChildren<Renderer>(true);
         propriedadesOriginais = new MaterialPropertyBlock[renderizadores.Length][];
         for (int r = 0; r < renderizadores.Length; r++)
         {
@@ -128,6 +124,8 @@ public class CaixaEnergia : InteragivelCenario
                 else renderizadores[r].GetPropertyBlock(bloco, m);
                 if (materiais[m].HasProperty("_Color")) bloco.SetColor("_Color", cor);
                 if (materiais[m].HasProperty("_BaseColor")) bloco.SetColor("_BaseColor", cor);
+                if (renderizadores[r] == indicadorEstado && materiais[m].HasProperty("_EmissionColor"))
+                    bloco.SetColor("_EmissionColor", cor * 1.25f);
                 renderizadores[r].SetPropertyBlock(bloco, m);
             }
         }

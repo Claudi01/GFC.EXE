@@ -21,12 +21,14 @@ public enum EstadoArmarioEletrico
 /// <summary>Sorteio e continuidade do circuito, independentes dos objetos da cena.</summary>
 public static class CircuitoEletrico
 {
-    public const int MaximoDefeitos = 9;
+    public const int QuantidadeTipos = 3;
 
-    public static TipoDefeitoEletrico[] Sortear(int total, int semente)
+    public static TipoDefeitoEletrico[] Sortear(int total, int semente, int maximoPorTipo = 3)
     {
-        if (total < MaximoDefeitos)
-            throw new ArgumentOutOfRangeException(nameof(total), "O circuito precisa comportar ate nove defeitos.");
+        if (maximoPorTipo < 1 || maximoPorTipo > 3)
+            throw new ArgumentOutOfRangeException(nameof(maximoPorTipo));
+        if (total < QuantidadeTipos * maximoPorTipo)
+            throw new ArgumentOutOfRangeException(nameof(total), "O circuito precisa comportar o total maximo de defeitos.");
 
         var sorteio = new Random(semente);
         var indices = new int[total];
@@ -41,10 +43,10 @@ public static class CircuitoEletrico
 
         var resultado = new TipoDefeitoEletrico[total];
         int proximo = 0;
-        for (int tipo = 1; tipo <= 3; tipo++)
+        for (int tipo = 1; tipo <= QuantidadeTipos; tipo++)
         {
             // Cada categoria tem sua propria quantidade; as posicoes nao se repetem.
-            int quantidade = sorteio.Next(1, 4);
+            int quantidade = sorteio.Next(1, maximoPorTipo + 1);
             for (int i = 0; i < quantidade; i++)
                 resultado[indices[proximo++]] = (TipoDefeitoEletrico)tipo;
         }
