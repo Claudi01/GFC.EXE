@@ -65,14 +65,16 @@ public sealed class CargaNarrativa : MonoBehaviour
             cameraJogador.backgroundColor = Color.black;
         }
 
+        FirstPersonController jogador = FindFirstObjectByType<FirstPersonController>();
         DynamoFlashlight lanterna = FindFirstObjectByType<DynamoFlashlight>();
         Light luzLanterna = lanterna != null ? lanterna.spotlight : null;
-        luzesOriginais = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        luzesOriginais = System.Array.FindAll(FindObjectsByType<Light>(FindObjectsSortMode.None),
+            luz => luz != luzLanterna && (jogador == null || !luz.transform.IsChildOf(jogador.transform)));
         estadosOriginais = new bool[luzesOriginais.Length];
         for (int i = 0; i < luzesOriginais.Length; i++)
         {
             estadosOriginais[i] = luzesOriginais[i].enabled;
-            if (luzesOriginais[i] != luzLanterna) luzesOriginais[i].enabled = false;
+            luzesOriginais[i].enabled = false;
         }
 
         RenderSettings.skybox = null;
@@ -106,7 +108,7 @@ public sealed class CargaNarrativa : MonoBehaviour
             }
         }
 
-        luminarias = new Light[6];
+        luminarias = new Light[5];
         for (int z = 0; z < 2; z++)
         for (int x = 0; x < 2; x++)
         {
@@ -126,8 +128,7 @@ public sealed class CargaNarrativa : MonoBehaviour
             luz.enabled = false;
             luminarias[z * 2 + x] = luz;
         }
-        CriarLuzSala(4, "Luminaria da eletrica", new Vector3(12f, 10.5f, -28f), 17f);
-        CriarLuzSala(5, "Luminaria da sala do diario", new Vector3(12f, 5f, 27f), 16f);
+        CriarLuzSala(4, "Luminaria da sala do diario", new Vector3(12f, 5f, 27f), 16f);
     }
 
     private void CriarLuzSala(int indice, string nome, Vector3 posicao, float alcance)

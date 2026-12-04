@@ -8,13 +8,13 @@ public class CentralEnergia : InteragivelCenario
     {
         if (puzzle == null || !puzzle.ValidarConfiguracao(out _)) return "Central sem configuracao";
         if (puzzle.CircuitoCompleto) return "Energia restabelecida";
-        if (puzzle.EnergiaLigada)
-            return "Circuito energizado: " + puzzle.Pendentes + " armario(s) com defeito.";
-        return "[E] Ligar energia central  |  Manual ao lado";
+        if (puzzle.DiagnosticoIniciado)
+            return $"Diagnostico em andamento: {puzzle.Reparadas}/{puzzle.TotalDefeituosas} armario(s) reparado(s).";
+        return "[E] Iniciar diagnostico  |  Manual ao lado";
     }
 
     public override void Interagir()
     {
-        if (PodeInteragir && puzzle != null) puzzle.TentarLigar();
+        if (PodeInteragir && puzzle != null) puzzle.IniciarDiagnostico();
     }
 }

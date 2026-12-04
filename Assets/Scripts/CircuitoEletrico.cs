@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public enum TipoDefeitoEletrico
 {
@@ -22,15 +23,19 @@ public enum EstadoArmarioEletrico
 public static class CircuitoEletrico
 {
     public const int QuantidadeTipos = 3;
+    public const int MinimoDefeitos = 4;
+    public const int MaximoDefeitos = 6;
+    public const int LimitePorTipo = 3;
 
-    public static TipoDefeitoEletrico[] Sortear(int total, int semente, int maximoPorTipo = 3)
+    public static TipoDefeitoEletrico[] Sortear(int total, int semente, int maximoPorTipo = LimitePorTipo)
     {
-        if (maximoPorTipo < 1 || maximoPorTipo > 3)
+        if (maximoPorTipo < 2 || maximoPorTipo > LimitePorTipo)
             throw new ArgumentOutOfRangeException(nameof(maximoPorTipo));
-        if (total < QuantidadeTipos * maximoPorTipo)
+        if (total < MaximoDefeitos)
             throw new ArgumentOutOfRangeException(nameof(total), "O circuito precisa comportar o total maximo de defeitos.");
 
         var sorteio = new Random(semente);
+        int quantidadeTotal = sorteio.Next(MinimoDefeitos, MaximoDefeitos + 1);
         var indices = new int[total];
         for (int i = 0; i < total; i++) indices[i] = i;
         for (int i = total - 1; i > 0; i--)
@@ -42,30 +47,40 @@ public static class CircuitoEletrico
         }
 
         var resultado = new TipoDefeitoEletrico[total];
-        int proximo = 0;
-        for (int tipo = 1; tipo <= QuantidadeTipos; tipo++)
+        var quantidades = new int[QuantidadeTipos + 1];
+        var tiposDisponiveis = new List<TipoDefeitoEletrico>(QuantidadeTipos);
+        for (int i = 0; i < QuantidadeTipos; i++)
         {
-            // Cada categoria tem sua propria quantidade; as posicoes nao se repetem.
-            int quantidade = sorteio.Next(1, maximoPorTipo + 1);
-            for (int i = 0; i < quantidade; i++)
-                resultado[indices[proximo++]] = (TipoDefeitoEletrico)tipo;
+            var tipo = (TipoDefeitoEletrico)(i + 1);
+            resultado[indices[i]] = tipo;
+            quantidades[(int)tipo] = 1;
+            tiposDisponiveis.Add(tipo);
+        }
+
+        for (int i = QuantidadeTipos; i < quantidadeTotal; i++)
+        {
+            int indiceTipo = sorteio.Next(tiposDisponiveis.Count);
+            TipoDefeitoEletrico tipo = tiposDisponiveis[indiceTipo];
+            resultado[indices[i]] = tipo;
+            if (++quantidades[(int)tipo] == maximoPorTipo)
+                tiposDisponiveis.RemoveAt(indiceTipo);
         }
         return resultado;
     }
 
-    public static EstadoArmarioEletrico[] Avaliar(TipoDefeitoEletrico[] defeitos, bool energizado, bool[] reparadas)
+    public static EstadoArmarioEletrico[] Avaliar(TipoDefeitoEletrico[] defeitos, bool diagnosticoIniciado, bool[] reparadas)
     {
         if (defeitos == null) throw new ArgumentNullException(nameof(defeitos));
         if (reparadas == null || reparadas.Length != defeitos.Length)
             throw new ArgumentException("A lista de reparos precisa corresponder aos armarios.", nameof(reparadas));
 
         var estados = new EstadoArmarioEletrico[defeitos.Length];
-        bool passagem = energizado;
+        bool passagem = diagnosticoIniciado;
         for (int i = 0; i < defeitos.Length; i++)
         {
             if (!Enum.IsDefined(typeof(TipoDefeitoEletrico), defeitos[i]))
                 throw new ArgumentException("Tipo de defeito desconhecido.", nameof(defeitos));
-            if (!energizado) estados[i] = EstadoArmarioEletrico.Desligado;
+            if (!diagnosticoIniciado) estados[i] = EstadoArmarioEletrico.Desligado;
             else if (!passagem) estados[i] = EstadoArmarioEletrico.SemAlimentacao;
             else if (reparadas[i] || defeitos[i] == TipoDefeitoEletrico.Nenhum)
                 estados[i] = EstadoArmarioEletrico.Funcionando;

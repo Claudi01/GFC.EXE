@@ -2,23 +2,23 @@
 
 ## Intenção da área
 
-A elétrica fica no interior do cargueiro. A circulação estreita entre anteparas, armários e equipamentos deve passar a sensação de um espaço industrial fechado, úmido e pouco usado. O jogador chega com a energia desligada e usa a lanterna para se orientar. A central acende as luminárias âmbar e dá início ao diagnóstico do circuito.
+A elétrica fica no interior do cargueiro. A circulação estreita entre anteparas, armários e equipamentos deve passar a sensação de um espaço industrial fechado, úmido e pouco usado. O jogador chega com a energia desligada. A luz de proximidade revela os objetos mais próximos e a lanterna ilumina mais longe. A alavanca inicia o diagnóstico e a energia retorna automaticamente no último reparo.
 
 ## O que está na cena
 
 | Elemento | Estado atual |
 | --- | --- |
-| Circulação | O térreo concentra a maior parte dos armários. A escada liga o térreo à passarela, onde ficam a central, o manual e a janela. |
+| Circulação | O térreo concentra a maior parte dos armários. A escada em dois lances liga o térreo à passarela, onde ficam a central, o manual e a janela. Um guarda-corpo tubular protege as bordas abertas dos lances, o retorno do patamar e o vão da escada na passarela. |
 | Anteparas e convés | As paredes da elétrica têm chapas de aço, soldas e marcas verticais de umidade. O piso tem juntas, áreas antiderrapantes, poças e três ralos de grade. |
-| Equipamentos | Os armários verde-oliva têm indicadores de estado. A central e seus fechamentos laterais usam esmalte azul-acinzentado. A janela de observação tem vidro fumê e moldura de aço, com a chapa do casco atrás. |
-| Ambientação | Tubos com curvas e flanges, uma válvula vermelha e caixotes metálicos fechados ocupam as laterais. A mesa de manutenção e as antigas listras amarelas foram retiradas. |
+| Equipamentos | Os armários verde-oliva têm indicadores de estado. A central azul-acinzentada fica sob a janela de observação, que usa o vão da antepara norte com vidro fumê e moldura de aço. |
+| Ambientação | No térreo, uma travessia suspensa liga as linhas de serviço oeste e leste. Os ramais terminam em flanges ou junto aos armários, e o teto reúne um duto retangular de ventilação e uma bandeja de cabos. A entrada tem um extintor de parede e o corredor oeste tem um painel de manutenção sobre os caixotes. Na passarela, uma linha suspensa liga a lateral leste à popa e uma bandeja de cabos recebe o ramal do armário superior. A prateleira de peças fica junto à grade de ventilação. |
 | Brincadeira temporária | A foto com a legenda **“Little fofo esteve aqui”** está colada à antepara no fim do corredor ao lado dos geradores. É um detalhe 2D sem interação que recebe a luz da sala e da lanterna. |
-| Iluminação | As oito luminárias e os indicadores começam apagados. A central acende as luzes da sala antes dos reparos. A lanterna continua disponível durante o apagão. A aba Scene tem uma iluminação de prévia própria. |
+| Iluminação | Oito plafons navais fixados diretamente ao teto iluminam o térreo, a escada e a passarela. Os difusores e as luzes voltadas para baixo acendem no último reparo. Durante o diagnóstico, o indicador do defeito atual ajuda a localizar o próximo armário e a lanterna continua disponível. A aba Scene tem uma iluminação de prévia própria. |
 | Ferramentas | O cobre, a chave de fenda e o alicate estão soltos em pontos distintos do térreo e da passarela. O jogador os recolhe com **E**. |
 
 ## Puzzle
 
-O acesso à elétrica é pela porta emperrada, aberta com o pé de cabra. Na passarela, o manual junto à alavanca explica os três reparos. Ao ligar a central, o jogo sorteia um armário para cada defeito do circuito. O primeiro armário defeituoso que recebe energia indica o reparo da vez. A alimentação avança após cada acerto. O cobre é consumido quando o reparo correspondente termina com sucesso. O alicate e a chave de fenda são reutilizáveis.
+O acesso à elétrica é pela porta emperrada, aberta com o pé de cabra. Na passarela, o manual junto à alavanca explica os três tipos de reparo. Ao iniciar o diagnóstico de uma nova partida, o jogo sorteia de quatro a seis armários com defeito, com pelo menos um de cada tipo. O primeiro defeito na ordem do circuito indica o reparo da vez. O diagnóstico passa para o próximo defeito após cada acerto. O cobre é consumido quando o reparo correspondente termina com sucesso. O alicate e a chave de fenda são reutilizáveis.
 
 O [guia do puzzle](PuzzleEletrica_AtivacaoConsole.md) reúne os controles, os IDs dos armários e as referências serializadas.
 
@@ -26,24 +26,34 @@ O [guia do puzzle](PuzzleEletrica_AtivacaoConsole.md) reúne os controles, os ID
 
 - Cena `Assets/Scenes/Parte 1/Aréa de Carga.unity`.
 - Ambientação em `Salas/Eletrica/Acabamento da eletrica`.
+- Guarda-corpo em `Salas/Eletrica/Acabamento da eletrica/Guarda-corpo da escada`. Cada trecho tem seu próprio colisor.
+- Instalações suspensas e equipamentos de parede em `Salas/Eletrica/Acabamento da eletrica/Infraestrutura do terreo`. A rede de serviço complementa a tubulação dos armários em `Modelos Eletrica (posicionados)/Tubulacao`.
+- Rede de serviço e bandeja superior em `Salas/Eletrica/Acabamento da eletrica/Infraestrutura da passarela`.
+- Iluminação em `Salas/Eletrica/Acabamento da eletrica/Plafons navais de teto`.
 - Coletáveis em `Salas/Eletrica/Ferramentas perdidas`.
 - Central em `Modelos eletrica/CONTROL_CONSOLE_STRAIGHT` e armários em `Modelos Eletrica (posicionados)/Armarios`.
 - Modelos e materiais em `Assets/Models/itens/AcabamentoEletrica` e `Assets/Models/itens/FerramentasEletrica`.
 
 ## Roteiro para o próximo teste
 
-1. Abra a Área de Carga em Play Mode e entre na elétrica. Confira o apagão e se a lanterna permite ler a circulação.
-2. Suba à passarela, abra o manual com **E** e acione a central. Confira o alcance da luz e se painel, janela e rota de volta ficam legíveis. No corredor ao lado dos geradores, confira a foto e a legenda na parede do fundo.
+1. Abra a Área de Carga em Play Mode e entre na elétrica. Com a lanterna descarregada, confira se a luz de proximidade acompanha o jogador e permite distinguir o chão e os objetos ao alcance. Ligue a lanterna e percorra os corredores até as frentes dos armários.
+2. Suba pela escada e confira se o guarda-corpo bloqueia a passagem lateral nos dois lances e se a curva no patamar e a saída para a passarela continuam livres. Abra o manual com **E** e inicie o diagnóstico. Confira se o indicador do primeiro defeito é visível enquanto as luminárias da sala continuam apagadas.
 3. Procure e colete as três ferramentas. Observe se as posições parecem naturais e se a interação é fácil quando o item é encontrado.
-4. Resolva os três reparos na ordem indicada pelos armários. Confirme que cada conserto libera o próximo trecho do circuito.
+4. Confira o total de quatro a seis defeitos no console e resolva todos na ordem indicada pelos armários. Confira se o defeito seguinte aparece após cada reparo parcial e se a sala acende automaticamente após o último. Ao retornar à cena na mesma partida, confira se o progresso foi preservado. Para observar outro sorteio, inicie uma nova partida.
 
 ## Próxima etapa
 
-1. **Ligar a energia após o último reparo.** A alavanca inicia o diagnóstico. O jogador identifica o defeito da vez e faz os reparos com a sala ainda apagada e a lanterna disponível. As luminárias acendem automaticamente quando todos os armários defeituosos estiverem consertados.
-2. **Sortear de quatro a seis armários quebrados por partida.** Cada armário recebe no máximo um defeito. Conferir se o estoque de cobre permite concluir qualquer sorteio e se o manual e a interface acompanham o total de reparos.
-3. **Abrir o vão da janela.** Recortar a chapa do casco na área do vidro, acertar a moldura e a colisão e definir a vista do outro lado.
-4. **Modelar e instalar os geradores.** Substituir o volume provisório `Motor Eletrica` por modelos low-poly com espaço para circulação e pontos de ligação para a tubulação.
-5. **Dar destino a todos os tubos.** Ligar ramais e tubulações a equipamentos, coletores ou passagens pelas anteparas. Onde a linha terminar, modelar o fechamento correspondente.
-6. **Refinar e povoar a área.** Acrescentar detalhes industriais nas laterais, conferir a leitura dos percursos e ajustar luminárias e esconderijos em primeira pessoa.
+1. **Ligar a energia após o último reparo — implementado.** A alavanca inicia o diagnóstico, os reparos ocorrem no escuro e as luminárias acendem automaticamente quando todos os armários defeituosos estiverem consertados.
+2. **Sortear de quatro a seis armários quebrados por partida — implementado.** Cada armário recebe no máximo um defeito. O teto de três ocorrências por tipo faz com que três unidades de cobre cubram qualquer sorteio. O console mostra o número de reparados e o total.
+3. **Janela e passarela.** O vidro e a moldura ocupam o vão da antepara norte. A central, o manual e a alavanca foram para baixo da janela. A tubulação superior, a prateleira de peças e a grade de ventilação ocupam a lateral leste. As dimensões do encaixe e as referências da cena foram conferidas nos arquivos, com a revisão em primeira pessoa ainda pendente.
+4. **Remapear e refinar a elétrica.** O térreo ganhou uma travessia de serviço, duto de ventilação, bandeja de cabos, extintor e painel de manutenção. Os plafons de teto atendem os dois níveis e o vão da escada. A aparência, a distribuição da luz e os percursos em primeira pessoa ainda precisam de revisão em Play Mode.
+5. **Dar destino aos tubos.** As linhas do térreo e da passarela foram ligadas ou receberam flanges nos pontos de passagem pelo piso, pelo teto e pelas anteparas. Os encaixes dos futuros geradores serão definidos junto com os modelos.
+6. **Modelar e instalar os geradores.** Substituir o volume provisório `Motor Eletrica` por modelos low-poly com espaço para circulação e pontos de ligação para a tubulação.
 
 Na validação da próxima etapa, executar partidas com quatro, cinco e seis defeitos. Conferir que a sala continua apagada após os reparos parciais, acende no último conserto e conserva o estado ao sair e voltar à cena. Percorrer os dois níveis para conferir a janela, os geradores e o destino dos tubos.
+
+### Referência visual da Praia
+
+A cena `Praia.unity` combina neblina preta, iluminação geral azul-acinzentada fraca e faróis âmbar concentrados. O mar tem textura de baixa resolução, e pinheiros, destroços e o cargueiro marcam o percurso pela silhueta.
+
+Na elétrica, os estudos usam chapas de aço úmidas, armários oliva e cantos escuros. Antes do último reparo, o feixe da lanterna revela a rota e a janela. Depois do reparo, luminárias âmbar no teto destacam o console e o corredor em pontos localizados.

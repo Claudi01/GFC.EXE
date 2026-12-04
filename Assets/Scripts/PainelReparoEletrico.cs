@@ -31,7 +31,7 @@ public sealed class PainelReparoEletrico : MonoBehaviour
         CriarCartaoManual(-260, "Fio rompido", "Fio de cobre", "Segure E e solte quando o\nmarcador entrar na faixa.", TipoDefeitoEletrico.FioRompido);
         CriarCartaoManual(0, "Alavanca desalinhada", "Chave de fenda", "A e D movem a alavanca.\nAlinhe as marcas e confirme com E.", TipoDefeitoEletrico.AlavancaDesalinhada);
         CriarCartaoManual(260, "Ligação indevida", "Alicate de corte", $"Use A e D para escolher o cabo\n{DesafioReparoEletrico.TerminalA}–{DesafioReparoEletrico.TerminalB}. Pressione E para cortar.", TipoDefeitoEletrico.LigacaoIndevida);
-        Texto(pagina, "CONSOLE    →    ENERGIZADO    →    FALHA    ···    SEM ALIMENTAÇÃO", 0, -159, 760, 30, 18, Verde, TextAnchor.MiddleCenter);
+        Texto(pagina, "INICIE O DIAGNÓSTICO. A ENERGIA VOLTA NO ÚLTIMO REPARO.", 0, -159, 760, 30, 18, Verde, TextAnchor.MiddleCenter);
     }
 
     internal void AbrirReparo(CaixaEnergia armario)

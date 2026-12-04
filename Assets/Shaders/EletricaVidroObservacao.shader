@@ -41,7 +41,8 @@ Shader "GFC/Eletrica/Vidro de Observacao"
 
         void surf(Input IN, inout SurfaceOutputStandardSpecular s)
         {
-            float coluna = floor(IN.worldPos.z * 24);
+            float2 eixoHorizontal = float2(IN.worldNormal.z, -IN.worldNormal.x);
+            float coluna = floor(dot(IN.worldPos.xz, eixoHorizontal) * 24);
             float trilha = frac(sin(coluna * 127.1) * 43758.5453);
             float condensacao = smoothstep(0.78, 0.98, trilha)
                 * smoothstep(0.25, 0.95, frac(IN.worldPos.y * 0.44 + trilha));

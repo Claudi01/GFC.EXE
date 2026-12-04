@@ -33,7 +33,7 @@ public class CaixaEnergia : InteragivelCenario
     public override string ObterTextoInteracao()
     {
         if (puzzle == null || !puzzle.ValidarConfiguracao(out _)) return "Caixa sem configuracao";
-        if (!puzzle.EnergiaLigada) return idCaixa + ": energia desligada. Acione o console.";
+        if (!puzzle.DiagnosticoIniciado) return idCaixa + ": inicie o diagnostico na central.";
         EstadoArmarioEletrico estado = puzzle.ObterEstado(this);
         if (estado == EstadoArmarioEletrico.SemAlimentacao) return idCaixa + ": sem alimentacao de um armario anterior.";
         if (estado == EstadoArmarioEletrico.Funcionando && (Inspecionada || Reparada))
@@ -43,7 +43,7 @@ public class CaixaEnergia : InteragivelCenario
 
     public override void Interagir()
     {
-        if (!PodeInteragir || puzzle == null || !puzzle.ValidarConfiguracao(out _) || !puzzle.EnergiaLigada) return;
+        if (!PodeInteragir || puzzle == null || !puzzle.DiagnosticoIniciado || !puzzle.ValidarConfiguracao(out _)) return;
         EstadoArmarioEletrico estado = puzzle.ObterEstado(this);
         if (estado == EstadoArmarioEletrico.SemAlimentacao || estado == EstadoArmarioEletrico.Desligado || Reparada) return;
         if (!Inspecionada)
@@ -58,7 +58,7 @@ public class CaixaEnergia : InteragivelCenario
 
     public void AtualizarVisual()
     {
-        if (puzzle == null || !puzzle.EnergiaLigada)
+        if (puzzle == null || !puzzle.DiagnosticoIniciado)
         {
             RestaurarAparencia();
             return;
@@ -74,7 +74,9 @@ public class CaixaEnergia : InteragivelCenario
             case EstadoArmarioEletrico.LigacaoIndevida: cor = new Color(0.6f, 0.1f, 0.85f, 1f); break;
             default: cor = Color.black; break;
         }
-        AplicarCor(cor);
+        bool acenderIndicador = puzzle.EnergiaLigada ||
+            (estado != EstadoArmarioEletrico.Funcionando && estado != EstadoArmarioEletrico.SemAlimentacao);
+        AplicarCor(cor, acenderIndicador);
         bool reparada = Reparada;
         bool aberta = Inspecionada || reparada;
         bool temDefeito = puzzle.ObterDefeito(this) != TipoDefeitoEletrico.Nenhum;
@@ -106,7 +108,7 @@ public class CaixaEnergia : InteragivelCenario
         }
     }
 
-    private void AplicarCor(Color cor)
+    private void AplicarCor(Color cor, bool acenderIndicador)
     {
         GuardarAparencia();
         var bloco = new MaterialPropertyBlock();
@@ -125,7 +127,7 @@ public class CaixaEnergia : InteragivelCenario
                 if (materiais[m].HasProperty("_Color")) bloco.SetColor("_Color", cor);
                 if (materiais[m].HasProperty("_BaseColor")) bloco.SetColor("_BaseColor", cor);
                 if (renderizadores[r] == indicadorEstado && materiais[m].HasProperty("_EmissionColor"))
-                    bloco.SetColor("_EmissionColor", cor * 1.25f);
+                    bloco.SetColor("_EmissionColor", acenderIndicador ? cor * 1.25f : Color.black);
                 renderizadores[r].SetPropertyBlock(bloco, m);
             }
         }
